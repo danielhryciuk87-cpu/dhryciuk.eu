@@ -9,23 +9,12 @@
   <meta property="og:title" content="Kontakt | Daniel Hryciuk">
   <meta property="og:image" content="https://dhryciuk.eu/images/og-cover.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="js/auth.js" defer></script>
+  <link rel="stylesheet" href="css/journal.css"><script src="js/journal.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
-<body data-protected="true">
-  <a class="skip-link" href="#main">Przejdź do treści</a>
-  <header class="site-header" data-header>
-    <a class="brand" href="index.html" aria-label="Daniel Hryciuk - strona główna">DH</a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span class="sr-only">Menu</span></button>
-    <nav class="site-nav" id="site-nav" aria-label="Główna nawigacja">
-      <a href="gallery.html">Galerie</a>
-      <a href="about.html">O mnie</a>
-      <a href="contact.html" aria-current="page">Kontakt</a>
-      <button class="link-button" type="button" data-logout>Wyloguj</button>
-    </nav>
-  </header>
-  <main id="main" class="page">
+<body><a class="skip-link" href="#main">Przejdź do treści</a><header class="journal-header"><div class="header-inner"><a class="wordmark" href="index.html"><span class="monogram">DH</span><span class="wordmark-text">Daniel Hryciuk<small>Dziennik osobisty</small></span></a><button class="menu-toggle" aria-expanded="false" aria-controls="journal-nav">Menu ☰</button><nav id="journal-nav" class="journal-nav" aria-label="Nawigacja główna"><a href="index.html#tematy">Tematy</a><a href="blog/index.html">Blog</a><details class="gallery-menu"><summary>Galerie ⌄</summary><div class="dropdown"><a href="gallery.html">Wszystkie galerie</a><a href="gallery.html#przyroda">Przyroda</a><a href="gallery.html#figa">Figa i Zoja</a><a href="gallery.html#budowa">Budowa</a></div></details><a href="about.html">O mnie</a><a href="contact.html">Kontakt</a></nav></div></header>
+
+  <main id="main" class="wrap inner-page">
     <section class="contact-layout">
       <div>
         <p class="eyebrow">Kontakt</p>
@@ -46,9 +35,6 @@
       </form>
     </section>
   </main>
-  <footer class="site-footer">
-    <p>© <span data-year></span> Daniel Hryciuk</p>
-    <p><a href="https://dhryciuk.eu/">dhryciuk.eu</a></p>
-  </footer>
+  <footer class="journal-footer"><div class="wrap footer-inner"><strong>Daniel Hryciuk</strong><a href="contact.html">Kontakt</a><span>© 2026</span></div></footer>
 </body>
 </html>

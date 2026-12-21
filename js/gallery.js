@@ -27,6 +27,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const data = await response.json();
     albums = data.albums || [];
     renderCategoryFilters();
+    const selectFromHash=()=>{
+      const category=location.hash.slice(1);
+      const button=[...app.querySelectorAll('[data-filter]')].find(b=>b.dataset.filter===category);
+      if(button)button.click();
+    };
+    window.addEventListener('hashchange',selectFromHash);
     allPhotos = albums.flatMap((album) => (album.photos || []).map((photo, index) => ({
       ...photo,
       albumId: album.id,
@@ -36,6 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     })));
     renderAlbums();
     applyFilters();
+    selectFromHash();
   } catch (error) {
     empty.hidden = false;
     empty.textContent = "Nie udało się wczytać gallery.json. Uruchom generator galerii.";

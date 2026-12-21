@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://dhryciuk.eu/</loc><priority>1.0</priority></url>
-  <url><loc>https://dhryciuk.eu/gallery.html</loc><priority>0.9</priority></url>
-  <url><loc>https://dhryciuk.eu/about.html</loc><priority>0.7</priority></url>
-  <url><loc>https://dhryciuk.eu/contact.html</loc><priority>0.7</priority></url>
+  <url><loc>https://dhryciuk.eu/</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/index.html</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/motocykle.html</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/noze.html</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/sery.html</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/piwo.html</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/fotografia.html</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/podroze.html</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/scram-411-na-co-dzien.html</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/fotografia-zachod-slonca.html</loc></url>
+  <url><loc>https://dhryciuk.eu/blog/swiat-serow.html</loc></url>
+  <url><loc>https://dhryciuk.eu/gallery.html</loc></url>
+  <url><loc>https://dhryciuk.eu/about.html</loc></url>
+  <url><loc>https://dhryciuk.eu/contact.html</loc></url>
 </urlset>

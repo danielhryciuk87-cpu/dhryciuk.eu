@@ -1,0 +1,33 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edytor wpisów | Daniel Hryciuk</title><link rel="stylesheet" href="/preview/css/journal.css"></head>
+<body><main class="wrap inner-page"><p class="kicker">Narzędzia lokalne</p><h1>Edytor wpisów</h1><p class="lead">Napisz artykuł, dodaj zdjęcia i wygeneruj strony bloga.</p>
+<div class="form-panel"><label for="existing">Otwórz istniejący wpis</label><select id="existing"><option value="">Nowy wpis</option></select>
+<form id="form"><label for="title">Tytuł</label><input id="title" required>
+<label for="slug">Adres wpisu</label><input id="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*"><small>Małe litery bez polskich znaków i myślniki.</small>
+<label for="topic">Temat</label><select id="topic"><option value="motocykle">Motocykle</option><option value="noze">Noże i rzemiosło</option><option value="sery">Serowarstwo</option><option value="piwo">Piwowarstwo</option><option value="fotografia">Fotografia</option><option value="podroze">Podróże</option></select>
+<label for="date">Data publikacji</label><input type="date" id="date" required>
+<label for="description">Krótki opis</label><input id="description" maxlength="180" required>
+<label for="cover">Zdjęcie główne</label><input id="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+<label for="image">Ścieżka zdjęcia głównego</label><input id="image" placeholder="Opcjonalnie">
+<label for="alt">Opis zdjęcia dla czytników ekranu</label><input id="alt">
+<label for="body">Treść artykułu</label><textarea id="body" required rows="16"></textarea>
+<label for="inline">Dodaj zdjęcie do treści</label><input id="inline" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+<p>Oddzielaj akapity pustą linią. Nagłówek zacznij od ##, pogrubienie zapisz jako **tekst**.</p>
+<label><input id="draft" type="checkbox" checked style="width:auto"> Zapisz jako szkic</label>
+<button class="primary-button" type="submit">Zapisz i wygeneruj</button>
+<p id="status" role="status" class="notice" hidden></p></form></div></main>
+<script>
+const $=id=>document.getElementById(id);
+let entries=[],editing='',manual=false;
+const slugify=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function status(s){$('status').hidden=false;$('status').textContent=s;}
+async function request(url,data){const r=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});const j=await r.json();if(!r.ok)throw Error(j.error||'Błąd zapisu');return j;}
+async function upload(file){if(!file)return '';const b64=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=no;reader.readAsDataURL(file);});return (await request('/api/image',{name:file.name,base64:b64})).path;}
+async function refresh(){entries=await request('/api/posts');const select=$('existing');select.replaceChildren(new Option('Nowy wpis',''));entries.forEach(p=>select.add(new Option(p.title+(p.draft?' (szkic)':''),p.slug)));}
+$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('title').oninput=()=>{if(!manual&&!editing)$('slug').value=slugify($('title').value);};
+$('slug').oninput=()=>{manual=true;};
+$('existing').onchange=()=>{const p=entries.find(x=>x.slug===$('existing').value);editing=p?.slug||'';manual=!!p;$('form').reset();$('existing').value=editing;for(const key of ['title','slug','topic','date','description','body','image'])$(key).value=p?.[key]||'';$('alt').value=p?.imageAlt||'';$('draft').checked=p?!!p.draft:true;if(!p)$('date').value=new Date().toISOString().slice(0,10);$('slug').readOnly=!!p;};
+$('inline').onchange=async()=>{try{const file=$('inline').files[0];if(!file)return;const p=await upload(file);const box=$('body');box.setRangeText('\n\n!['+file.name.replace(/[\[\]]/g,'')+']('+p+')\n\n',box.selectionStart,box.selectionEnd,'end');$('inline').value='';status('Zdjęcie dodane do treści.');}catch(e){status(e.message);}};
+$('form').onsubmit=async e=>{e.preventDefault();try{const slug=$('slug').value;if(!editing&&entries.some(p=>p.slug===slug)){status('Taki adres już istnieje. Otwórz wpis z listy albo zmień adres.');return;}const uploaded=await upload($('cover').files[0]);const data={slug,title:$('title').value,topic:$('topic').value,date:$('date').value,description:$('description').value,body:$('body').value,image:uploaded||$('image').value,imageAlt:$('alt').value,draft:$('draft').checked};const r=await request('/api/save',data);$('image').value=data.image;$('cover').value='';editing=slug;$('slug').readOnly=true;await refresh();$('existing').value=slug;status(r.message+' Aby opublikować w internecie, zapisz zmiany w Git i wyślij je na GitHub.');}catch(e){status(e.message);}};
+refresh().catch(e=>status(e.message));
+</script></body></html>
