@@ -13,6 +13,7 @@ const topics=['motocykle','noze','sery','piwo','fotografia','podroze'];
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));};
 const slugOK=s=>typeof s==='string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length<=100 && !['index',...topics].includes(s);
 const validDate=s=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s;
+const port=Number(process.env.PORT||4176);
 const server=http.createServer(async(req,res)=>{
   try {
     const url=new URL(req.url,'http://127.0.0.1:4176');
@@ -22,6 +23,37 @@ const server=http.createServer(async(req,res)=>{
     }
     if(req.method==='GET' && url.pathname==='/api/posts') {
       return json(res,200,fs.readdirSync(posts).filter(f=>f.endsWith('.json')).map(f=>JSON.parse(fs.readFileSync(path.join(posts,f),'utf8'))));
+    }
+    if(req.method==='GET' && url.pathname==='/api/status') {
+      const state=spawnSync('git',['status','--short','--branch'],{cwd:root,encoding:'utf8',windowsHide:true});
+      return json(res,200,{git:state.status===0,summary:state.stdout||state.stderr});
+    }
+    if(req.method==='POST' && url.pathname==='/api/publish') {
+      let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>4096)return json(res,413,{error:'Zbyt duże żądanie.'});}
+      const {slug}=JSON.parse(raw);
+      if(!slugOK(slug)) return json(res,400,{error:'Nieprawidłowy adres wpisu.'});
+      const file=path.join(posts,slug+'.json');
+      if(!fs.existsSync(file)) return json(res,404,{error:'Nie znaleziono wpisu.'});
+      const post=JSON.parse(fs.readFileSync(file,'utf8'));
+      if(post.draft) return json(res,400,{error:'Najpierw zapisz wpis jako opublikowany, wyłączając szkic.'});
+      const run=args=>spawnSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true,timeout:120000});
+      const staged=run(['diff','--cached','--name-only']);
+      if(staged.status!==0||staged.stdout.trim()) return json(res,409,{error:'W repozytorium są już przygotowane zmiany Git. Dokończ je przed publikacją.'});
+      const build=spawnSync(process.execPath,[path.join(root,'scripts','build.mjs')],{cwd:root,encoding:'utf8',windowsHide:true});
+      if(build.status!==0) return json(res,500,{error:'Nie udało się wygenerować bloga.'});
+      const assets=[post.image,...[...post.body.matchAll(/!\[[^\]]*\]\((media\/posts\/[\w/ .-]+)\)/g)].map(m=>m[1])].filter(p=>p&&p.startsWith('media/posts/')&&!p.includes('..')&&fs.existsSync(path.join(root,p)));
+      const add=run(['add','--','content/posts/'+slug+'.json','blog','index.html','sitemap.xml',...assets]);
+      if(add.status!==0) return json(res,500,{error:'Git add: '+add.stderr});
+      const diff=run(['diff','--cached','--quiet']);
+      if(diff.status!==0){
+        const identity=run(['log','-1','--format=%an%n%ae']).stdout.trim().split(/\r?\n/);
+        const config=identity.length===2&&identity[0]&&identity[1]?['-c','user.name='+identity[0],'-c','user.email='+identity[1]]:[];
+        const commit=run([...config,'commit','-m','Publikuj wpis: '+post.title.slice(0,100)]);
+        if(commit.status!==0) return json(res,500,{error:'Nie udało się zapisać commita. '+commit.stderr});
+      }
+      const push=run(['push','origin','main']);
+      if(push.status!==0) return json(res,500,{error:'Commit zapisano lokalnie. Wysyłka nie powiodła się. Sprawdź logowanie GitHub. '+(push.stderr||'')});
+      return json(res,200,{ok:true,message:'Wysłano na GitHub. GitHub Pages opublikuje zmiany po wdrożeniu.',url:'https://dhryciuk.eu/blog/'+slug+'.html'});
     }
     if(req.method==='POST' && ['/api/image','/api/save'].includes(url.pathname)) {
       let raw='';
@@ -54,4 +86,4 @@ const server=http.createServer(async(req,res)=>{
     json(res,404,{error:'Brak strony.'});
   } catch(e){if(!res.headersSent)json(res,500,{error:e.message});else res.end();}
 });
-server.listen(4176,'127.0.0.1',()=>console.log('Edytor bloga: http://127.0.0.1:4176/  (zakończ Ctrl+C)'));
+server.listen(port,'127.0.0.1',()=>console.log('Panel bloga: http://127.0.0.1:'+port+'/  (zakończ Ctrl+C)'));

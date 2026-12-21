@@ -1,6 +1,6 @@
 # Dziennik Daniela Hryciuka
 
-## Podgląd i pisanie na komputerze
+## Panel administracyjny
 
 W folderze repozytorium uruchom w PowerShellu:
 
@@ -8,13 +8,13 @@ W folderze repozytorium uruchom w PowerShellu:
 node scripts/editor.mjs
 ```
 
-Otwórz adres wyświetlony w terminalu, zwykle http://127.0.0.1:4176/ . Edytor działa lokalnie i wymaga Node.js. Zakończ go klawiszami Ctrl+C.
+Otwórz adres wyświetlony w terminalu, zwykle http://127.0.0.1:4176/ . Panel działa lokalnie i wymaga Node.js oraz repozytorium Git. Zakończ go klawiszami Ctrl+C.
 
-1. Wpisz tytuł, wybierz temat i datę.
-2. Dodaj krótki opis oraz treść. Pusta linia oddziela akapity. Nagłówek zaczyna się od `## `.
-3. Wybierz zdjęcie główne. Aby wstawić zdjęcie w treści, ustaw kursor w polu treści i wybierz plik przy „Dodaj zdjęcie do treści”.
+1. Wybierz wpis z listy albo kliknij „Nowy wpis”. Wpisz tytuł, wybierz temat i datę.
+2. Dodaj krótki opis oraz treść w edytorze wizualnym. Zaznacz tekst i użyj przycisków formatowania.
+3. Wybierz zdjęcie główne. Przycisk „Zdjęcie” dodaje zdjęcie do treści.
 4. Zaznaczenie „Zapisz jako szkic” pozostawia wpis poza publicznym blogiem. Odznacz je, gdy wpis ma trafić na stronę.
-5. Zapis wygeneruje pliki HTML, mapę witryny i zapisze treść w `content/posts`. Zdjęcia trafiają do `media/posts`.
+5. „Zapisz wpis” zapisze treść w `content/posts` i wygeneruje strony. Zdjęcia trafiają do `media/posts`. „Opublikuj na GitHub” zapisuje gotowy wpis i wysyła zmiany bloga do repozytorium. Wymaga działającego logowania Git na komputerze.
 
 Edytor umożliwia ponowne otwarcie istniejącego wpisu. Zmiana treści zachowuje jego adres. Wpisy przykładowe można edytować lub oznaczyć jako szkice.
 

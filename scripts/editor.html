@@ -1,33 +1,25 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edytor wpisów | Daniel Hryciuk</title><link rel="stylesheet" href="/preview/css/journal.css"></head>
-<body><main class="wrap inner-page"><p class="kicker">Narzędzia lokalne</p><h1>Edytor wpisów</h1><p class="lead">Napisz artykuł, dodaj zdjęcia i wygeneruj strony bloga.</p>
-<div class="form-panel"><label for="existing">Otwórz istniejący wpis</label><select id="existing"><option value="">Nowy wpis</option></select>
-<form id="form"><label for="title">Tytuł</label><input id="title" required>
-<label for="slug">Adres wpisu</label><input id="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*"><small>Małe litery bez polskich znaków i myślniki.</small>
-<label for="topic">Temat</label><select id="topic"><option value="motocykle">Motocykle</option><option value="noze">Noże i rzemiosło</option><option value="sery">Serowarstwo</option><option value="piwo">Piwowarstwo</option><option value="fotografia">Fotografia</option><option value="podroze">Podróże</option></select>
-<label for="date">Data publikacji</label><input type="date" id="date" required>
-<label for="description">Krótki opis</label><input id="description" maxlength="180" required>
-<label for="cover">Zdjęcie główne</label><input id="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
-<label for="image">Ścieżka zdjęcia głównego</label><input id="image" placeholder="Opcjonalnie">
-<label for="alt">Opis zdjęcia dla czytników ekranu</label><input id="alt">
-<label for="body">Treść artykułu</label><textarea id="body" required rows="16"></textarea>
-<label for="inline">Dodaj zdjęcie do treści</label><input id="inline" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
-<p>Oddzielaj akapity pustą linią. Nagłówek zacznij od ##, pogrubienie zapisz jako **tekst**.</p>
-<label><input id="draft" type="checkbox" checked style="width:auto"> Zapisz jako szkic</label>
-<button class="primary-button" type="submit">Zapisz i wygeneruj</button>
-<p id="status" role="status" class="notice" hidden></p></form></div></main>
-<script>
-const $=id=>document.getElementById(id);
-let entries=[],editing='',manual=false;
-const slugify=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function status(s){$('status').hidden=false;$('status').textContent=s;}
-async function request(url,data){const r=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});const j=await r.json();if(!r.ok)throw Error(j.error||'Błąd zapisu');return j;}
-async function upload(file){if(!file)return '';const b64=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=no;reader.readAsDataURL(file);});return (await request('/api/image',{name:file.name,base64:b64})).path;}
-async function refresh(){entries=await request('/api/posts');const select=$('existing');select.replaceChildren(new Option('Nowy wpis',''));entries.forEach(p=>select.add(new Option(p.title+(p.draft?' (szkic)':''),p.slug)));}
-$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('title').oninput=()=>{if(!manual&&!editing)$('slug').value=slugify($('title').value);};
-$('slug').oninput=()=>{manual=true;};
-$('existing').onchange=()=>{const p=entries.find(x=>x.slug===$('existing').value);editing=p?.slug||'';manual=!!p;$('form').reset();$('existing').value=editing;for(const key of ['title','slug','topic','date','description','body','image'])$(key).value=p?.[key]||'';$('alt').value=p?.imageAlt||'';$('draft').checked=p?!!p.draft:true;if(!p)$('date').value=new Date().toISOString().slice(0,10);$('slug').readOnly=!!p;};
-$('inline').onchange=async()=>{try{const file=$('inline').files[0];if(!file)return;const p=await upload(file);const box=$('body');box.setRangeText('\n\n!['+file.name.replace(/[\[\]]/g,'')+']('+p+')\n\n',box.selectionStart,box.selectionEnd,'end');$('inline').value='';status('Zdjęcie dodane do treści.');}catch(e){status(e.message);}};
-$('form').onsubmit=async e=>{e.preventDefault();try{const slug=$('slug').value;if(!editing&&entries.some(p=>p.slug===slug)){status('Taki adres już istnieje. Otwórz wpis z listy albo zmień adres.');return;}const uploaded=await upload($('cover').files[0]);const data={slug,title:$('title').value,topic:$('topic').value,date:$('date').value,description:$('description').value,body:$('body').value,image:uploaded||$('image').value,imageAlt:$('alt').value,draft:$('draft').checked};const r=await request('/api/save',data);$('image').value=data.image;$('cover').value='';editing=slug;$('slug').readOnly=true;await refresh();$('existing').value=slug;status(r.message+' Aby opublikować w internecie, zapisz zmiany w Git i wyślij je na GitHub.');}catch(e){status(e.message);}};
-refresh().catch(e=>status(e.message));
-</script></body></html>
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel bloga | Daniel Hryciuk</title><link rel="stylesheet" href="/preview/css/journal.css"><style>
+body{background:#f4f3ed}.admin-head{background:#244b3a;color:white;padding:1rem 0}.admin-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}.admin-head a{text-decoration:underline}.admin-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:1.5rem;padding:2rem 0 4rem}.sidebar,.editor-panel{background:#fffdf8;border:1px solid #d9ded3;border-radius:14px;padding:1.3rem}.sidebar{align-self:start}.sidebar button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #d9ded3;padding:.7rem .3rem;color:#244b3a}.sidebar button[aria-current=true]{font-weight:750}.editor-panel h1{font-size:clamp(2rem,4vw,3rem)}.editor-panel label{display:block;font-weight:650;margin:1rem 0 .35rem}.editor-panel input:not([type=checkbox]),.editor-panel select,.editor-panel textarea{width:100%;border:1px solid #b2bdb0;border-radius:8px;background:white;padding:.7rem;color:#202a25}.fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.toolbar,.actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.8rem 0}.toolbar button,.secondary{border:1px solid #c4cec0;border-radius:7px;background:#f7f5ef;color:#244b3a;padding:.45rem .75rem}.editor-panel textarea{min-height:290px;resize:vertical;font:1rem/1.6 system-ui}.cover-preview{max-height:180px;border-radius:8px;margin:.7rem 0}.muted{color:#58645c;font-size:.9rem}.notice{white-space:pre-wrap}.editor-panel .primary-button{font-size:1rem}.publish{background:#a5542e}.editor-panel small{color:#58645c}.preview-pane{border:1px solid #d9ded3;border-radius:10px;padding:1.2rem;margin:1rem 0;background:white;overflow-wrap:anywhere}.preview-pane img{max-height:350px}.preview-pane h2,.preview-pane h3{margin:1rem 0 .5rem}.preview-pane p{margin:.7rem 0}@media(max-width:800px){.admin-layout,.fields{grid-template-columns:1fr}}
+</style></head><body>
+<header class="admin-head"><div class="wrap"><strong>DH · Panel bloga</strong><a href="/preview/index.html" target="_blank" rel="noopener">Podgląd strony ↗</a></div></header>
+<main class="wrap admin-layout">
+<aside class="sidebar"><p class="kicker">Biblioteka</p><h2>Wpisy</h2><button type="button" id="new">＋ Nowy wpis</button><div id="list"></div></aside>
+<section class="editor-panel"><p class="kicker">Daniel Hryciuk</p><h1 id="heading">Nowy wpis</h1><p class="muted">Zapisuj szkice lokalnie, sprawdzaj podgląd i publikuj gotowe artykuły.</p>
+<form id="form">
+<label for="title">Tytuł</label><input id="title" required maxlength="160">
+<div class="fields"><div><label for="topic">Temat</label><select id="topic"><option value="motocykle">Motocykle</option><option value="noze">Noże i rzemiosło</option><option value="sery">Serowarstwo</option><option value="piwo">Piwowarstwo</option><option value="fotografia">Fotografia</option><option value="podroze">Podróże</option></select></div><div><label for="date">Data publikacji</label><input type="date" id="date" required></div></div>
+<label for="slug">Adres wpisu</label><input id="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*"><small>Powstaje automatycznie z tytułu.</small>
+<label for="description">Opis do listy i wyszukiwarki</label><input id="description" maxlength="180" required><small id="count">0 / 180</small>
+<label for="cover">Zdjęcie główne</label><input id="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><img id="cover-preview" class="cover-preview" alt="Podgląd zdjęcia" hidden>
+<input id="image" type="hidden"><label for="alt">Opis zdjęcia</label><input id="alt">
+<label for="body">Treść artykułu</label>
+<div class="toolbar" aria-label="Formatowanie"><button type="button" data-insert="heading">Nagłówek</button><button type="button" data-insert="bold"><strong>B</strong> Pogrubienie</button><button type="button" data-insert="italic"><em>I</em> Kursywa</button><button type="button" data-insert="list">Lista</button><button type="button" data-insert="link">Link</button><label class="secondary" for="inline" style="margin:0;cursor:pointer">＋ Zdjęcie</label><input id="inline" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden></div>
+<div id="visual" class="preview-pane" contenteditable="true" role="textbox" aria-label="Treść artykułu" aria-multiline="true" style="min-height:290px"></div>
+<textarea id="body" hidden></textarea><p class="muted">Pisz bezpośrednio w edytorze. Zaznacz tekst i użyj przycisków formatowania.</p>
+<div class="actions"><button type="button" class="secondary" id="preview">Podgląd treści</button></div><div id="preview-pane" class="preview-pane" hidden></div>
+<label><input id="draft" type="checkbox" checked> Zapisz jako szkic</label>
+<div class="actions"><button type="submit" class="primary-button">Zapisz wpis</button><button type="button" class="primary-button publish" id="publish">Opublikuj na GitHub</button></div>
+<p id="status" role="status" class="notice" hidden></p>
+</form></section></main>
+<script src="/preview/js/admin.js" defer></script></body></html>
