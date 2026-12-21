@@ -69,7 +69,7 @@ Lightbox obsługuje:
 Wersja GitHub Pages używa FormSubmit w `contact.html`:
 
 ```html
-https://formsubmit.co/daniel@dhryciuk.eu
+https://formsubmit.co/danielhryciuk87@gmail.com
 ```
 
 Po pierwszym wysłaniu FormSubmit zwykle wymaga potwierdzenia adresu e-mail.

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$to = 'daniel@dhryciuk.eu';
+$to = 'danielhryciuk87@gmail.com';
 $name = trim($_POST['name'] ?? '');
 $email = trim($_POST['email'] ?? '');
 $message = trim($_POST['message'] ?? '');
