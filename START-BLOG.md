@@ -2,7 +2,9 @@
 
 ## Panel administracyjny
 
-W folderze repozytorium uruchom w PowerShellu:
+W Windows kliknij dwukrotnie plik `Uruchom-panel.cmd` w folderze repozytorium. Skrypt odnajdzie Node.js w systemie lub środowisku Codex. Jeśli Node.js nie jest dostępny, zainstaluj wersję LTS z https://nodejs.org/.
+
+Możesz też uruchomić panel w PowerShellu, jeśli polecenie Node.js jest dostępne
 
 ```powershell
 node scripts/editor.mjs
