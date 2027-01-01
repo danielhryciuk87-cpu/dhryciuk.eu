@@ -14,3 +14,13 @@
 @media(max-width:850px){.split-section,.contact-layout{grid-template-columns:1fr}}
 @media(max-width:560px){.info-grid{grid-template-columns:1fr}}
 .hero-figure img{height:auto}
+.analytics-banner[hidden]{display:none}
+.analytics-banner{position:fixed;z-index:30;bottom:1rem;left:1rem;right:1rem;max-width:680px;margin:auto;padding:1.15rem 1.3rem;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 35px #202a2533;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.analytics-banner p{margin:.3rem 0 0;font-size:.92rem;line-height:1.45}
+.analytics-banner a{text-decoration:underline}
+.analytics-actions{display:flex;gap:.55rem;flex-wrap:wrap}
+.analytics-actions button,.analytics-settings{font:inherit;cursor:pointer}
+.analytics-actions button{border:1px solid var(--green);border-radius:8px;padding:.6rem .85rem;background:var(--white);color:var(--green)}
+.analytics-actions button[data-choice=granted]{background:var(--green);color:white}
+.analytics-settings{border:0;background:none;color:inherit;text-decoration:underline;padding:0;text-align:left}
+@media(max-width:560px){.analytics-banner{bottom:.5rem;left:.5rem;right:.5rem;padding:1rem}}
